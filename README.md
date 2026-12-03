@@ -64,17 +64,21 @@ The build output is in `dist/` — a fully static site with no server requiremen
 
 Upload the contents of `dist/` to your host after running `npm run build`.
 
-### Optional: set a canonical domain
+### Canonical domain and social previews
 
-The site works without a domain configured, but Open Graph and canonical URLs are emitted only when `SITE_URL` is set.
+Open Graph images and canonical URLs use `SITE_URL`. If it is not set, the build falls back to `https://menaceworldtech.vercel.app`, so set the production origin before building:
 
 Set the environment variable before building:
 
 ```bash
-SITE_URL=https://menaceworldtech.co.zw npm run build
+SITE_URL=https://www.menaceworldtech.co.zw npm run build
 ```
 
 Or add it to your host's environment variable panel.
+
+The homepage uses `public/brand/growth-audit-preview.png`; its editable source is `public/brand/growth-audit-preview.svg`, which embeds a copy of the `public/logo.webp` used in the header so the image works on its own. To update it, edit the SVG and export a 1200 × 630 PNG. If the logo changes, replace the embedded copy too. Update the homepage social title, description, or image alt text in `src/pages/index.astro` if needed. Other pages and blog posts keep their existing preview image.
+
+After deployment, check the public page's Open Graph tags and image URL, then share the homepage in WhatsApp to check the actual preview. A new image filename can help with image caching, but WhatsApp may also cache the page URL and refresh timing is outside the site's control.
 
 ---
 

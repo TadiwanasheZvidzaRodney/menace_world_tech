@@ -67,6 +67,43 @@ const pages = {
   '404.html': readPage('404.html'),
 };
 
+// ---------- homepage share preview ----------
+console.log('\n▸ Homepage share preview');
+const siteUrl = (process.env.SITE_URL || 'https://menaceworldtech.vercel.app').replace(/\/$/, '');
+const previewUrl = `${siteUrl}/brand/growth-audit-preview.png`;
+const previewPath = resolve(dist, 'brand/growth-audit-preview.png');
+const home = pages['index.html'];
+for (const attribute of ['property="og:image"', 'name="twitter:image"']) {
+  check(home.includes(`${attribute} content="${previewUrl}"`), `HOME: ${attribute} uses the homepage preview`, `HOME: ${attribute} does not use the homepage preview`);
+}
+for (const attribute of ['property="og:title"', 'name="twitter:title"']) {
+  check(home.includes(`${attribute} content="Getting likes but not enquiries? | Menace World Tech"`), `HOME: ${attribute} describes the offer`, `HOME: ${attribute} is missing the new message`);
+}
+for (const attribute of ['property="og:description"', 'name="twitter:description"']) {
+  check(new RegExp(`${attribute} content="[^"]*free growth audit`, 'i').test(home), `HOME: ${attribute} mentions the free audit`, `HOME: ${attribute} is missing the free audit`);
+}
+for (const attribute of ['property="og:image:alt"', 'name="twitter:image:alt"']) {
+  check(new RegExp(`${attribute} content="[^"]*free growth audit`, 'i').test(home), `HOME: ${attribute} describes the image`, `HOME: ${attribute} does not describe the image`);
+}
+check(home.includes('property="og:image:type" content="image/png"') &&
+  home.includes('property="og:image:width" content="1200"') &&
+  home.includes('property="og:image:height" content="630"'),
+  'HOME: image metadata describes a 1200 × 630 PNG', 'HOME: image type or dimensions are incorrect');
+const preview = existsSync(previewPath) ? readFileSync(previewPath) : null;
+check(Boolean(preview && preview.length >= 24 &&
+  preview.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) &&
+  preview.readUInt32BE(16) === 1200 && preview.readUInt32BE(20) === 630),
+  'HOME: preview PNG exists at 1200 × 630', 'HOME: preview PNG is missing or has incorrect dimensions');
+check(pages['about/index.html'].includes(`property="og:image" content="${siteUrl}/brand/social-card.png"`),
+  'ABOUT: existing preview image is unchanged', 'ABOUT: existing preview image changed');
+check(pages['about/index.html'].includes('property="og:title" content="About | Menace World Tech"'),
+  'ABOUT: existing preview title is unchanged', 'ABOUT: existing preview title changed');
+check(home.includes('<title>Menace World Tech</title>'),
+  'HOME: browser title is unchanged', 'HOME: browser title changed');
+const blogPost = readPage('blog/how-to-write-captions-that-actually-convert/index.html');
+check(blogPost.includes(`property="og:image" content="${siteUrl}/brand/social-card.png"`),
+  'BLOG: existing preview image is unchanged', 'BLOG: existing preview image changed');
+
 // ---------- contact info ----------
 console.log('\n▸ WhatsApp number in every page');
 for (const [name, html] of Object.entries(pages)) {
